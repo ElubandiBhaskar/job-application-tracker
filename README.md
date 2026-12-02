@@ -1,137 +1,139 @@
 # Job Application Tracker
 
-A full-stack app for keeping track of job applications: where you applied, what stage each one is at, and when your interviews are.
+Track every job you apply for: the company, where each application stands, and your interviews. Search and filter your list, see a dashboard, and keep your data private to your own account.
 
-**Stack:** Python · Django REST Framework · React (Vite) · PostgreSQL
+**Stack (and nothing else):** Python · Django · REST API (plain Django JSON views) · MySQL · JavaScript · HTML/CSS
+
+- No React, no Django REST Framework, no npm packages, no CSS framework.
+- The pages are Django templates. Vanilla JavaScript (ES modules) loads the data from the JSON API.
+- Login is a normal Django session (HttpOnly cookie) with CSRF protection.
 
 ## What it does
 
-- **Accounts** – register, log in, log out, edit your name, change your password. Login is by email.
-- **Private data** – every query is scoped to the logged-in user. Another user's application, company or interview comes back as a 404, never a 403, so IDs can't be probed.
-- **Applications** – create, view, edit, delete. Status moves through Wishlist → Applied → Screening → Interviewing → Offer → Accepted / Rejected / Withdrawn.
-- **Status tracking** – every status change is written to a timeline, shown on the application's page.
-- **Search and filters** – free-text search (title, company, location, source, notes), filter by status and work mode, sort, paginate. The state lives in the URL, so refresh and the back button work.
-- **Interviews** – log phone/technical/HR rounds against an application, mark them completed or cancelled.
-- **Companies** – managed separately; typing a new company name on the application form creates it for you.
-- **Dashboard** – totals, applications per status, applications per month, upcoming interviews, recent activity.
+- **Accounts** – register, log in by email, log out, edit your name, change your password (other devices are signed out).
+- **Private data** – every query starts from the logged-in user's own rows. Someone else's record is a 404 (never 403), so ids can't be probed.
+- **Applications** – create, edit, delete. Eight statuses (Wishlist → Applied → Screening → Interviewing → Offer → Accepted / Rejected / Withdrawn), work mode, salary range, source, link, notes.
+- **Status timeline** – every status change is recorded with its time.
+- **Companies** – created automatically when you type a new name, or managed on their own page. One name per user, case-insensitive. A company that still has applications can't be deleted.
+- **Interviews** – type, status, date and time, interviewer, location, notes.
+- **Search and filters** – search title, company, location, source and notes (all words must match); filter by status and work mode; sort; paginate. All of it lives in the URL, so refresh, the Back button and shared links work.
+- **Dashboard** – totals, active count, offers, upcoming interviews, applications by status, applications per month, recent applications.
 
-## Project layout
+## Layout
 
 ```
 job-application-tracker/
-├── backend/                 Django project
-│   ├── config/              settings, root urls
-│   ├── accounts/            custom User (email login), JWT auth endpoints
-│   ├── tracker/             Company, JobApplication, StatusHistory, Interview + API
-│   └── requirements.txt
-├── frontend/                React app (Vite)
-│   └── src/
-│       ├── api/             axios client with automatic token refresh
-│       ├── auth/            AuthContext, protected routes
-│       ├── components/      Layout, Modal, Field, Pagination, StatusBadge
-│       ├── pages/           one file per screen
-│       └── __tests__/       Vitest + Testing Library
-├── scripts/smoke_test.py    end-to-end check against a running server
-└── docker-compose.yml       PostgreSQL only
+├── manage.py
+├── requirements.txt        Django, mysqlclient, python-dotenv, gunicorn
+├── .env.example            copy to .env
+├── docker-compose.yml      MySQL only (optional)
+├── config/                 settings, root urls, wsgi/asgi
+├── core/                   JSON helpers (@api, pagination, validation), login throttle
+├── accounts/               email User model, auth API (register/login/logout/me/change-password)
+├── tracker/                models, forms (validation), queries (search/filter/order), JSON API, seed command
+├── web/
+│   ├── views.py, urls.py   the pages (guarded by login)
+│   ├── templates/web/      HTML
+│   └── static/
+│       ├── css/styles.css
+│       └── js/
+│           ├── lib/        api.js, dom.js, ui.js, format.js, validate.js, util.js
+│           └── pages/      one small module per page
+├── jstests/                front-end unit tests (Node's built-in test runner)
+├── scripts/smoke_test.py   end-to-end check against a running server
+└── package.json            only so `npm test` works; no dependencies
 ```
 
 ## Running it
 
-You need Python 3.11+, Node 18+ and PostgreSQL 14+ (or Docker for the database).
+You need **Python 3.11+**, **MySQL 8** (or MariaDB 10.5+) and, for the JavaScript tests only, **Node 22+**.
 
 ### 1. Database
 
-Easiest is Docker:
+With Docker:
 
 ```bash
 docker compose up -d db
 ```
 
-Or use your own Postgres and create the database:
+Or in your own MySQL (as an admin user):
 
 ```sql
-CREATE USER jobtracker WITH PASSWORD 'jobtracker' CREATEDB;
-CREATE DATABASE jobtracker OWNER jobtracker;
+CREATE DATABASE jobtracker CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE USER 'jobtracker'@'localhost' IDENTIFIED BY 'jobtracker';
+GRANT ALL PRIVILEGES ON *.* TO 'jobtracker'@'localhost';
 ```
 
-(`CREATEDB` is needed because Django's test runner creates a temporary database.)
+(Django's test runner creates a temporary database, so the user needs rights beyond `jobtracker`. For a stricter setup grant `ALL ON jobtracker.*` and `ALL ON test_jobtracker.*`.)
 
-### 2. Backend
+The `utf8mb4_unicode_ci` collation matters: it makes name comparisons case-insensitive, which the "one company name per user" rule relies on.
+
+### 2. Backend and pages
 
 ```bash
-cd backend
 python -m venv .venv
-source .venv/bin/activate          # Windows: .venv\Scripts\activate
+source .venv/bin/activate            # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 
-cp .env.example .env               # Windows: copy .env.example .env
+cp .env.example .env                 # Windows: copy .env.example .env
 python manage.py migrate
-python manage.py seed_demo         # optional: demo@example.com / Demo-pass-2026!
+python manage.py seed_demo           # optional: demo@example.com / Demo-pass-2026!
 python manage.py runserver
 ```
 
-The API is now on http://localhost:8000. With `DJANGO_DEBUG=False` the app refuses to start unless `DJANGO_SECRET_KEY` is set. That's intentional.
+Open http://127.0.0.1:8000. `mysqlclient` needs the MySQL client headers to install: on Debian/Ubuntu `sudo apt install default-libmysqlclient-dev build-essential pkg-config`; on macOS `brew install mysql-client pkg-config`; on Windows a prebuilt wheel is normally used.
 
-### 3. Frontend
-
-```bash
-cd frontend
-npm install
-npm run dev
-```
-
-Open http://localhost:5173. In dev, Vite forwards `/api` to Django, so there is nothing to configure.
+With `DJANGO_DEBUG=False` the app refuses to start unless `DJANGO_SECRET_KEY` is set. That is intentional.
 
 ## Tests
 
 ```bash
-# backend: 140 tests (runs against PostgreSQL)
-cd backend && python manage.py test
-
-# no Postgres around? SQLite works for the tests too
-DB_ENGINE=sqlite python manage.py test
-
-# frontend: 51 tests
-cd frontend && npm test
-
-# end-to-end against a running server (creates throw-away users)
-python scripts/smoke_test.py http://localhost:8000
+python manage.py test                         # 167 tests, run against MySQL
+npm test                                      # 33 front-end unit tests (Node 22+, nothing to install)
+python scripts/smoke_test.py http://127.0.0.1:8000   # 27 end-to-end checks against a running server
 ```
 
-What the backend tests cover: registration rules, login, token refresh/rotation/blacklisting, logout, password change (which revokes other sessions), throttling, ownership isolation on every endpoint, validation, search/filter/ordering/pagination (including stable paging across rows with equal sort values), status history, interview rules, dashboard stats, and database-level constraints.
+Backend tests cover: registration rules, login (identical error for wrong email and wrong password), sessions, logout, password change (revokes other sessions), the login throttle, CSRF, open-redirect protection, ownership isolation on every endpoint, validation, search / filters / ordering / pagination (including stable paging when values tie), status history, company reuse, interview rules, every dashboard number, and a check that the JavaScript choice lists match the models.
+
+Front-end unit tests cover the API client (CSRF header, errors, 401 redirect, network failure, aborts), date and number formatting, URL state, debounce, and the browser-side validation rules.
 
 ## API
 
-All endpoints are under `/api/` and need `Authorization: Bearer <access token>` unless noted.
+All endpoints are under `/api/`, send and return JSON, and need a logged-in session (and the `X-CSRFToken` header on writes) unless noted. Errors look like `{"detail": "...", "errors": {"field": ["..."]}}`.
 
 | Method | Path | Notes |
 |---|---|---|
-| POST | `/auth/register/` | public; returns user + tokens |
-| POST | `/auth/login/` | public; returns user + tokens |
-| POST | `/auth/refresh/` | public; rotates the refresh token |
-| POST | `/auth/logout/` | body `{refresh}`; blacklists it |
-| GET/PATCH | `/auth/me/` | profile |
-| POST | `/auth/change-password/` | revokes all other sessions, returns fresh tokens |
-| GET/POST | `/applications/` | `?search=` `?status=` (repeatable) `?work_mode=` `?company=` `?source=` `?applied_after=` `?applied_before=` `?active=` `?ordering=` `?page=` `?page_size=` |
-| GET/PATCH/PUT/DELETE | `/applications/{id}/` | |
+| POST | `/auth/register/` | public; body `first_name, last_name, email, password, password_confirm`; signs you in |
+| POST | `/auth/login/` | public; body `email, password, next?`; returns `user` and a safe `next` |
+| POST | `/auth/logout/` | 204 |
+| GET / PATCH | `/auth/me/` | profile (names only are editable) |
+| POST | `/auth/change-password/` | body `current_password, new_password, new_password_confirm` |
+| GET / POST | `/applications/` | `?search=` `?status=` (repeatable) `?work_mode=` `?company=` `?source=` `?applied_after=` `?applied_before=` `?active=true/false` `?ordering=` `?page=` `?page_size=` |
+| GET / PATCH / PUT / DELETE | `/applications/{id}/` | send `company` (an id) or `company_name` (text) |
 | GET | `/applications/{id}/history/` | status timeline |
-| GET/POST | `/companies/` | `?search=` `?industry=` |
-| GET/PATCH/DELETE | `/companies/{id}/` | 409 if it still has applications |
-| GET/POST | `/interviews/` | `?application=` `?status=` `?kind=` `?upcoming=` |
-| GET/PATCH/DELETE | `/interviews/{id}/` | |
+| GET / POST | `/companies/` | `?search=` `?industry=` `?ordering=name,created_at,application_count` |
+| GET / PATCH / PUT / DELETE | `/companies/{id}/` | 409 if it still has applications |
+| GET / POST | `/interviews/` | `?application=` `?status=` `?kind=` `?upcoming=true/false` `?search=` |
+| GET / PATCH / PUT / DELETE | `/interviews/{id}/` | |
 | GET | `/stats/` | dashboard numbers |
+
+Lists return `{count, page, page_size, total_pages, next, previous, results}`. `page_size` defaults to 10 (max 100); a page past the end is a 404. Orderings accept an optional `-` prefix; empty values always sort last, and `id` is the final tie-breaker. `PUT` behaves like `PATCH`: send only what changes.
+
+Status codes: 200, 201, 204, 400 (validation), 401 (not logged in), 403 (missing CSRF token), 404, 405, 409 (company has applications), 429 (too many login attempts).
 
 ## Design notes
 
-- **Auth:** short-lived access token (30 min) plus a rotating refresh token (7 days). A used refresh token is blacklisted, so a stolen old one is useless. The frontend refreshes transparently on a 401 and shares one refresh between simultaneous requests. A network blip while refreshing does not log you out.
-- **Access control:** each viewset builds its queryset from `request.user`, and every foreign key a client can send (`company`, `application`) only accepts rows the user owns.
-- **Company names** are unique per user, ignoring case, enforced by a database constraint and a validator. Deleting a company that still has applications is refused rather than silently deleting the applications.
-- **Pagination stability:** list ordering always ends with `id` as a tie-breaker and puts empty values last, so rows never repeat or vanish between pages.
-- **Login throttle:** 20 requests/minute per client on login, register and refresh (`AUTH_THROTTLE_RATE`). It uses Django's cache, which is per-process by default; behind several workers, configure a shared cache (Redis/Memcached) for a strict limit.
+- **Auth:** Django sessions. The session cookie is HttpOnly and SameSite=Lax, so page scripts can't read it. Changing the password invalidates every other session automatically. Login and register share a limit of 20 requests per minute per client (`AUTH_THROTTLE_LIMIT`).
+- **Access control:** each list/detail view builds its queryset from `request.user`. Foreign keys sent by a client (company, application) are checked against the user's own rows.
+- **Validation:** plain Django forms. Updates merge the stored values with what was sent and validate the result, so rules like "salary max ≥ min" always see the whole record.
+- **XSS:** the JavaScript builds the page with `createElement` and `textContent` and never uses `innerHTML`, so a job title like `<img onerror=…>` is shown as text.
+- **Dates:** everything is stored in UTC (`TIME_ZONE = "UTC"`, so MySQL needs no time-zone tables) and shown in the visitor's own zone. A date picked in the form is the visitor's local date; an application created through the API without an applied date gets the server's (UTC) date.
+- **Pagination stability:** ordering always ends with `id` and puts empty values last (MySQL otherwise puts NULLs first on ascending order).
+- **Login throttle:** counts live in Django's cache, which is per process by default. Behind several gunicorn workers, point `CACHES` at Memcached or Redis for a strict shared limit.
 
 ## Production notes
 
-- Set `DJANGO_DEBUG=False`, a real `DJANGO_SECRET_KEY`, `DJANGO_ALLOWED_HOSTS`, and `DJANGO_HTTPS=True` behind TLS.
-- `cd frontend && npm run build` produces `frontend/dist/`. Serve it from any static host/Nginx and route `/api` to Django (`gunicorn config.wsgi`). If the API is on another origin, build with `VITE_API_URL` and set `CORS_ALLOWED_ORIGINS`.
-- Run `python manage.py createsuperuser` for access to `/admin/`.
-- Tokens are kept in `localStorage`. That is simple and works well, but it means an XSS bug would expose them. React escapes output by default and the app renders no raw HTML.
+- Set `DJANGO_DEBUG=False`, a real `DJANGO_SECRET_KEY`, `DJANGO_ALLOWED_HOSTS`, and `DJANGO_HTTPS=True` behind TLS. Add `CSRF_TRUSTED_ORIGINS=https://your.domain` if a proxy is in front.
+- Run `python manage.py collectstatic` and serve `staticfiles/` at `/static/` from Nginx (Django does not serve static files when `DEBUG` is off). Run the app with `gunicorn config.wsgi`.
+- `python manage.py check --deploy` reports two optional HSTS settings (`SECURE_HSTS_INCLUDE_SUBDOMAINS`, `SECURE_HSTS_PRELOAD`). They are left off on purpose because they affect every subdomain of your domain; turn them on if that is what you want.
+- `python manage.py createsuperuser` gives access to `/admin/`.

@@ -1,0 +1,38 @@
+{% extends "web/base.html" %}
+{% load static %}
+{% block title %}Account · Job Tracker{% endblock %}
+{% block content %}
+<div class="page narrow">
+  <h1>Your account</h1>
+
+  <section class="card">
+    <h2>Profile</h2>
+    <div class="alert" data-form-alert role="status" hidden></div>
+    <form id="profile-form" class="form" novalidate>
+      <div class="field">
+        <label for="f-email">Email</label>
+        <input id="f-email" type="email" value="{{ request.user.email }}" disabled>
+        <span class="hint small">Your email is your login and can't be changed here.</span>
+      </div>
+      <div class="row-2">
+        {% include "web/_field.html" with name="first_name" label="First name" maxlength="60" %}
+        {% include "web/_field.html" with name="last_name" label="Last name" maxlength="150" %}
+      </div>
+      <div class="form-actions"><button class="btn btn-primary" type="submit">Save profile</button></div>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>Change password</h2>
+    <p class="muted">Other devices are signed out when you change it.</p>
+    <div class="alert" data-form-alert role="status" hidden></div>
+    <form id="password-form" class="form" novalidate>
+      {% include "web/_field.html" with name="current_password" label="Current password" type="password" autocomplete="current-password" %}
+      {% include "web/_field.html" with name="new_password" label="New password" type="password" autocomplete="new-password" %}
+      {% include "web/_field.html" with name="new_password_confirm" label="Confirm new password" type="password" autocomplete="new-password" %}
+      <div class="form-actions"><button class="btn btn-primary" type="submit">Change password</button></div>
+    </form>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}<script type="module" src="{% static 'js/pages/account.js' %}"></script>{% endblock %}

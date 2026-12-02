@@ -1,0 +1,53 @@
+{% extends "web/base.html" %}
+{% load static %}
+{% block title %}Companies · Job Tracker{% endblock %}
+{% block content %}
+<div class="page" id="companies-page">
+  <div class="page-header">
+    <h1>Companies</h1>
+    <button type="button" class="btn btn-primary" id="add-company">+ Add company</button>
+  </div>
+  <form class="toolbar" role="search" onsubmit="return false">
+    <input type="search" id="search" placeholder="Search companies…" aria-label="Search companies">
+  </form>
+  <div class="alert alert-error" id="list-error" role="alert" hidden>
+    <span data-message></span> <button type="button" class="link-btn" id="list-retry">Try again</button>
+  </div>
+  <div class="alert alert-error" id="action-error" role="alert" hidden></div>
+  <div class="card table-card" id="table-card">
+    <table class="table">
+      <thead><tr><th>Company</th><th>Industry</th><th>Location</th><th>Applications</th><th></th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <div class="page-loading" id="list-loading">Loading…</div>
+    <div class="empty-state" id="list-empty" hidden></div>
+    <div class="pagination" id="pagination" hidden></div>
+  </div>
+</div>
+
+<dialog class="modal" id="company-dialog" aria-labelledby="company-title">
+  <div class="modal-header">
+    <h2 id="company-title">Add company</h2>
+    <button type="button" class="icon-btn" data-close aria-label="Close">×</button>
+  </div>
+  <div class="alert alert-error" data-form-alert role="alert" hidden></div>
+  <form id="company-form" class="form" novalidate>
+    {% include "web/_field.html" with name="name" label="Company name" maxlength="150" %}
+    <div class="row-2">
+      {% include "web/_field.html" with name="industry" label="Industry" maxlength="100" %}
+      {% include "web/_field.html" with name="location" label="Location" maxlength="150" %}
+    </div>
+    {% include "web/_field.html" with name="website" label="Website" type="url" placeholder="https://…" %}
+    <div class="field" data-field="notes">
+      <label for="f-notes">Notes</label>
+      <textarea id="f-notes" name="notes" rows="3"></textarea>
+      <span class="error-text small" data-error-for="notes" hidden></span>
+    </div>
+    <div class="form-actions">
+      <button type="button" class="btn btn-ghost" data-close>Cancel</button>
+      <button type="submit" class="btn btn-primary">Save company</button>
+    </div>
+  </form>
+</dialog>
+{% endblock %}
+{% block scripts %}<script type="module" src="{% static 'js/pages/companies.js' %}"></script>{% endblock %}

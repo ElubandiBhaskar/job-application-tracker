@@ -1,0 +1,43 @@
+{% extends "web/base.html" %}
+{% load static %}
+{% block title %}Applications · Job Tracker{% endblock %}
+{% block content %}
+<div class="page" id="applications-page">
+  <div class="page-header">
+    <h1>Applications</h1>
+    <a href="/applications/new/" class="btn btn-primary">+ New application</a>
+  </div>
+
+  <form class="toolbar" id="filters" role="search" onsubmit="return false">
+    <input type="search" id="search" placeholder="Search title, company, location, notes…" aria-label="Search applications">
+    <select id="status-filter" aria-label="Filter by status"><option value="">All statuses</option></select>
+    <select id="mode-filter" aria-label="Filter by work mode"><option value="">Any work mode</option></select>
+    <select id="ordering" aria-label="Sort by">
+      <option value="-updated_at">Recently updated</option>
+      <option value="-applied_date">Newest applied</option>
+      <option value="applied_date">Oldest applied</option>
+      <option value="company__name">Company A–Z</option>
+      <option value="job_title">Job title A–Z</option>
+    </select>
+    <button type="button" class="btn btn-ghost" id="clear-filters" hidden>Clear filters</button>
+  </form>
+
+  <div class="alert alert-error" id="list-error" role="alert" hidden>
+    <span data-message></span> <button type="button" class="link-btn" id="list-retry">Try again</button>
+  </div>
+  <div class="alert alert-error" id="action-error" role="alert" hidden></div>
+
+  <div class="card table-card" id="table-card">
+    <table class="table">
+      <thead>
+        <tr><th>Role</th><th>Company</th><th>Status</th><th>Mode</th><th>Applied</th><th></th></tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <div class="page-loading" id="list-loading">Loading…</div>
+    <div class="empty-state" id="list-empty" hidden></div>
+    <div class="pagination" id="pagination" hidden></div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script type="module" src="{% static 'js/pages/applications.js' %}"></script>{% endblock %}

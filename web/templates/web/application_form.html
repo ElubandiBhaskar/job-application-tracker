@@ -1,0 +1,50 @@
+{% extends "web/base.html" %}
+{% load static %}
+{% block title %}{% if pk %}Edit application{% else %}New application{% endif %} · Job Tracker{% endblock %}
+{% block content %}
+<div class="page narrow" id="application-form-page"{% if pk %} data-id="{{ pk }}"{% endif %}>
+  <a class="back-link" href="{% if pk %}/applications/{{ pk }}/{% else %}/applications/{% endif %}">← Back</a>
+  <h1>{% if pk %}Edit application{% else %}New application{% endif %}</h1>
+  <div class="page-loading" id="form-loading"{% if not pk %} hidden{% endif %}>Loading…</div>
+  <div class="alert alert-error" data-form-alert role="alert" hidden></div>
+  <form id="application-form" class="form card" novalidate{% if pk %} hidden{% endif %}>
+    <div class="row-2">
+      {% include "web/_field.html" with name="job_title" label="Job title" maxlength="200" %}
+      {% include "web/_field.html" with name="company_name" label="Company" maxlength="150" list="company-options" hint="Pick an existing company or type a new one." %}
+    </div>
+    <datalist id="company-options"></datalist>
+    <div class="row-3">
+      <div class="field" data-field="status">
+        <label for="f-status">Status</label>
+        <select id="f-status" name="status"></select>
+        <span class="error-text small" data-error-for="status" hidden></span>
+      </div>
+      <div class="field" data-field="work_mode">
+        <label for="f-work_mode">Work mode</label>
+        <select id="f-work_mode" name="work_mode"></select>
+        <span class="error-text small" data-error-for="work_mode" hidden></span>
+      </div>
+      {% include "web/_field.html" with name="applied_date" label="Applied date" type="date" %}
+    </div>
+    <div class="row-2">
+      {% include "web/_field.html" with name="location" label="Location" maxlength="150" %}
+      {% include "web/_field.html" with name="source" label="Source" maxlength="100" placeholder="LinkedIn, referral, career page…" %}
+    </div>
+    {% include "web/_field.html" with name="job_url" label="Job posting link" type="url" maxlength="500" placeholder="https://…" %}
+    <div class="row-2">
+      {% include "web/_field.html" with name="salary_min" label="Salary from" type="number" min="0" %}
+      {% include "web/_field.html" with name="salary_max" label="Salary up to" type="number" min="0" %}
+    </div>
+    <div class="field" data-field="notes">
+      <label for="f-notes">Notes</label>
+      <textarea id="f-notes" name="notes" rows="5"></textarea>
+      <span class="error-text small" data-error-for="notes" hidden></span>
+    </div>
+    <div class="form-actions">
+      <a class="btn btn-ghost" href="{% if pk %}/applications/{{ pk }}/{% else %}/applications/{% endif %}">Cancel</a>
+      <button class="btn btn-primary" type="submit">{% if pk %}Save changes{% else %}Add application{% endif %}</button>
+    </div>
+  </form>
+</div>
+{% endblock %}
+{% block scripts %}<script type="module" src="{% static 'js/pages/application-form.js' %}"></script>{% endblock %}

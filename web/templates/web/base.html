@@ -1,0 +1,33 @@
+{% load static %}<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%232f5bea'/><path d='M9 16.5l4.5 4.5L23 11' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+    <title>{% block title %}Job Tracker{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+  </head>
+  <body>
+    {% block shell %}
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href="/"><span class="brand-mark">✓</span> Job Tracker</a>
+        <nav class="nav" aria-label="Main">
+          <a href="/"{% if active == 'dashboard' %} class="active" aria-current="page"{% endif %}>Dashboard</a>
+          <a href="/applications/"{% if active == 'applications' %} class="active" aria-current="page"{% endif %}>Applications</a>
+          <a href="/companies/"{% if active == 'companies' %} class="active" aria-current="page"{% endif %}>Companies</a>
+        </nav>
+        <div class="topbar-user">
+          <a class="user-link" href="/account/">{{ request.user.first_name }}</a>
+          <button type="button" class="btn btn-ghost" id="logout-btn">Log out</button>
+        </div>
+      </div>
+    </header>
+    <main class="content">
+      {% block content %}{% endblock %}
+    </main>
+    <script type="module" src="{% static 'js/pages/shell.js' %}"></script>
+    {% endblock %}
+    {% block scripts %}{% endblock %}
+  </body>
+</html>

@@ -1,0 +1,92 @@
+{% extends "web/base.html" %}
+{% load static %}
+{% block title %}Application · Job Tracker{% endblock %}
+{% block content %}
+<div class="page" id="detail-page" data-id="{{ pk }}">
+  <a class="back-link" href="/applications/">← All applications</a>
+  <div class="page-loading" id="detail-loading">Loading…</div>
+  <div class="alert alert-error" id="detail-error" role="alert" hidden>
+    <span data-message></span> <a href="/applications/">Back to the list</a>
+  </div>
+  <div class="alert alert-error" id="action-error" role="alert" hidden></div>
+
+  <div class="page" id="detail-content" hidden>
+    <div class="page-header">
+      <div>
+        <h1 id="d-title"></h1>
+        <p class="muted" id="d-company"></p>
+      </div>
+      <div class="header-actions">
+        <a class="btn btn-ghost" id="d-edit" href="#">Edit</a>
+        <button type="button" class="btn btn-ghost danger" id="d-delete">Delete</button>
+      </div>
+    </div>
+
+    <div class="grid-detail">
+      <section class="card">
+        <div class="status-row">
+          <span id="d-badge"></span>
+          <label for="d-status">Change status</label>
+          <select id="d-status"></select>
+        </div>
+        <dl class="facts" id="d-facts"></dl>
+        <div id="d-notes-wrap" hidden>
+          <h3>Notes</h3>
+          <p class="notes" id="d-notes"></p>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Status timeline</h2>
+        <ol class="timeline" id="d-history"></ol>
+      </section>
+    </div>
+
+    <section class="card">
+      <div class="section-header">
+        <h2>Interviews</h2>
+        <button type="button" class="btn btn-primary" id="add-interview">+ Add interview</button>
+      </div>
+      <ul class="list interviews" id="d-interviews"></ul>
+      <p class="muted" id="d-no-interviews" hidden>No interviews logged yet.</p>
+    </section>
+  </div>
+</div>
+
+<dialog class="modal" id="interview-dialog" aria-labelledby="interview-title">
+  <div class="modal-header">
+    <h2 id="interview-title">Add interview</h2>
+    <button type="button" class="icon-btn" data-close aria-label="Close">×</button>
+  </div>
+  <div class="alert alert-error" data-form-alert role="alert" hidden></div>
+  <form id="interview-form" class="form" novalidate>
+    <div class="row-2">
+      <div class="field" data-field="kind">
+        <label for="f-kind">Type</label>
+        <select id="f-kind" name="kind"></select>
+        <span class="error-text small" data-error-for="kind" hidden></span>
+      </div>
+      <div class="field" data-field="status">
+        <label for="f-istatus">Status</label>
+        <select id="f-istatus" name="status"></select>
+        <span class="error-text small" data-error-for="status" hidden></span>
+      </div>
+    </div>
+    {% include "web/_field.html" with name="scheduled_at" label="Date and time" type="datetime-local" %}
+    <div class="row-2">
+      {% include "web/_field.html" with name="interviewer" label="Interviewer" maxlength="150" %}
+      {% include "web/_field.html" with name="location" label="Location or link" maxlength="200" %}
+    </div>
+    <div class="field" data-field="notes">
+      <label for="f-inotes">Notes</label>
+      <textarea id="f-inotes" name="notes" rows="3"></textarea>
+      <span class="error-text small" data-error-for="notes" hidden></span>
+    </div>
+    <div class="form-actions">
+      <button type="button" class="btn btn-ghost" data-close>Cancel</button>
+      <button type="submit" class="btn btn-primary">Save interview</button>
+    </div>
+  </form>
+</dialog>
+{% endblock %}
+{% block scripts %}<script type="module" src="{% static 'js/pages/application-detail.js' %}"></script>{% endblock %}

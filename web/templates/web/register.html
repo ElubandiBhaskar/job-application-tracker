@@ -1,0 +1,25 @@
+{% extends "web/base.html" %}
+{% load static %}
+{% block title %}Create account · Job Tracker{% endblock %}
+{% block shell %}
+<div class="auth-page">
+  <div class="auth-card">
+    <div class="brand"><span class="brand-mark">✓</span> Job Tracker</div>
+    <h1>Create your account</h1>
+    <p class="muted">Keep every application, company and interview in one place.</p>
+    <div class="alert alert-error" data-form-alert role="alert" hidden></div>
+    <form id="register-form" class="form" novalidate>
+      <div class="row-2">
+        {% include "web/_field.html" with name="first_name" label="First name" autocomplete="given-name" maxlength="60" %}
+        {% include "web/_field.html" with name="last_name" label="Last name (optional)" autocomplete="family-name" maxlength="150" %}
+      </div>
+      {% include "web/_field.html" with name="email" label="Email" type="email" autocomplete="email" %}
+      {% include "web/_field.html" with name="password" label="Password" type="password" autocomplete="new-password" hint="At least 8 characters, not too common, not only digits." %}
+      {% include "web/_field.html" with name="password_confirm" label="Confirm password" type="password" autocomplete="new-password" %}
+      <button class="btn btn-primary btn-block" type="submit">Create account</button>
+    </form>
+    <p class="auth-switch">Already registered? <a href="/login/">Log in</a></p>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script type="module" src="{% static 'js/pages/register.js' %}"></script>{% endblock %}

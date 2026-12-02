@@ -1,0 +1,20 @@
+{% extends "web/base.html" %}
+{% load static %}
+{% block title %}Log in · Job Tracker{% endblock %}
+{% block shell %}
+<div class="auth-page">
+  <div class="auth-card">
+    <div class="brand"><span class="brand-mark">✓</span> Job Tracker</div>
+    <h1>Welcome back</h1>
+    <p class="muted">Log in to see your applications.</p>
+    <div class="alert alert-error" data-form-alert role="alert" hidden></div>
+    <form id="login-form" class="form" novalidate>
+      {% include "web/_field.html" with name="email" label="Email" type="email" autocomplete="email" %}
+      {% include "web/_field.html" with name="password" label="Password" type="password" autocomplete="current-password" %}
+      <button class="btn btn-primary btn-block" type="submit">Log in</button>
+    </form>
+    <p class="auth-switch">New here? <a href="/register/">Create an account</a></p>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script type="module" src="{% static 'js/pages/login.js' %}"></script>{% endblock %}

@@ -1,0 +1,6 @@
+<div class="field" data-field="{{ name }}">
+  <label for="f-{{ name }}">{{ label }}</label>
+  <input id="f-{{ name }}" name="{{ name }}" type="{{ type|default:'text' }}"{% if autocomplete %} autocomplete="{{ autocomplete }}"{% endif %}{% if placeholder %} placeholder="{{ placeholder }}"{% endif %}{% if maxlength %} maxlength="{{ maxlength }}"{% endif %}{% if list %} list="{{ list }}"{% endif %}{% if min %} min="{{ min }}"{% endif %}>
+  {% if hint %}<span class="hint small">{{ hint }}</span>{% endif %}
+  <span class="error-text small" data-error-for="{{ name }}" hidden></span>
+</div>

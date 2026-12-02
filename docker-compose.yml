@@ -1,21 +1,23 @@
-# Just the database. Run the API and the frontend on your machine (see README).
+# Just the database. Run Django on your machine (see README).
 services:
   db:
-    image: postgres:16
+    image: mysql:8.0
     container_name: jobtracker-db
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
     environment:
-      POSTGRES_DB: jobtracker
-      POSTGRES_USER: jobtracker
-      POSTGRES_PASSWORD: jobtracker
+      MYSQL_DATABASE: jobtracker
+      MYSQL_USER: jobtracker
+      MYSQL_PASSWORD: jobtracker
+      MYSQL_ROOT_PASSWORD: root
     ports:
-      - "5432:5432"
+      - "3306:3306"
     volumes:
-      - pgdata:/var/lib/postgresql/data
+      - mysqldata:/var/lib/mysql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U jobtracker -d jobtracker"]
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -proot --silent"]
       interval: 5s
       timeout: 3s
-      retries: 10
+      retries: 20
 
 volumes:
-  pgdata:
+  mysqldata:

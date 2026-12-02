@@ -1,0 +1,44 @@
+{% extends "web/base.html" %}
+{% load static %}
+{% block title %}Dashboard · Job Tracker{% endblock %}
+{% block content %}
+<div class="page" id="dashboard">
+  <div class="page-header">
+    <h1>Dashboard</h1>
+    <a href="/applications/new/" class="btn btn-primary">+ New application</a>
+  </div>
+  <div class="alert alert-error" id="dash-error" role="alert" hidden>
+    <span data-message></span> <button type="button" class="link-btn" id="dash-retry">Try again</button>
+  </div>
+  <div class="page-loading" id="dash-loading">Loading…</div>
+  <div class="empty-state" id="dash-empty" hidden>
+    <h2>No applications yet</h2>
+    <p class="muted">Add your first one and this page will start filling up.</p>
+    <a href="/applications/new/" class="btn btn-primary">Add application</a>
+  </div>
+  <div class="page" id="dash-content" hidden>
+    <div class="stat-grid" id="dash-stats"></div>
+    <div class="grid-2">
+      <section class="card">
+        <h2>By status</h2>
+        <ul class="bars" id="dash-status"></ul>
+      </section>
+      <section class="card">
+        <h2>Applications per month</h2>
+        <div class="columns" id="dash-monthly"></div>
+      </section>
+    </div>
+    <div class="grid-2">
+      <section class="card">
+        <h2>Upcoming interviews</h2>
+        <ul class="list interviews" id="dash-upcoming"></ul>
+      </section>
+      <section class="card">
+        <h2>Recently added</h2>
+        <ul class="list" id="dash-recent"></ul>
+      </section>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script type="module" src="{% static 'js/pages/dashboard.js' %}"></script>{% endblock %}
